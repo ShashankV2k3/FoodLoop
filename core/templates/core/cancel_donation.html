@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+Cancel Donation | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>Cancel Food Donation</h2>
+
+        <p>Are you sure you want to cancel this donation?</p>
+
+        <h3>{{ donation.food_name }}</h3>
+
+        <p>
+            <strong>Quantity:</strong>
+            {{ donation.quantity }} {{ donation.unit }}
+        </p>
+
+        <p>
+            <strong>Current Status:</strong>
+            {{ donation.get_status_display }}
+        </p>
+
+        <p>
+            Your donation will be marked as CANCELLED.
+            It will not be permanently deleted.
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit">Yes, Cancel Donation</button>
+
+            <a href="{% url 'donor_dashboard' %}">
+                Go Back
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

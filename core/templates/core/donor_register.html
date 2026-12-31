@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+    Donor Registration | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>Donor Registration</h2>
+
+        <p>Create your donor account and help reduce food waste.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Register as Donor
+            </button>
+
+        </form>
+
+        <p>
+            Already have an account?
+            <a href="{% url 'login' %}">Login here</a>
+        </p>
+
+        <p>
+            Registering as an NGO?
+            <a href="{% url 'ngo_register' %}">NGO Registration</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

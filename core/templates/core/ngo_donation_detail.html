@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+Donation Details | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>Food Donation Details</h2>
+
+        <hr>
+
+        <h3>{{ donation.food_name }}</h3>
+
+        <p>
+            <strong>Category:</strong>
+            {{ donation.get_category_display }}
+        </p>
+
+        <p>
+            <strong>Quantity:</strong>
+            {{ donation.quantity }} {{ donation.unit }}
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            {{ donation.description|default:"No description provided." }}
+        </p>
+
+        <p>
+            <strong>Prepared At:</strong>
+            {{ donation.prepared_at }}
+        </p>
+
+        <p>
+            <strong>Expires At:</strong>
+            {{ donation.expiry_at }}
+        </p>
+
+        <p>
+            <strong>Pickup Address:</strong>
+            {{ donation.pickup_address }}
+        </p>
+
+        <p>
+            <strong>Donor:</strong>
+            {{ donation.donor.user_profile.user.username }}
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            {{ donation.get_status_display }}
+        </p>
+
+        <hr>
+
+        <h3>Schedule Food Pickup</h3>
+
+        <form method="POST" action="{% url 'reserve_donation' donation.id %}">
+
+            {% csrf_token %}
+
+            <p>
+                <label for="{{ pickup_form.scheduled_at.id_for_label }}">
+                    Pickup Date and Time:
+                </label>
+                {{ pickup_form.scheduled_at }}
+            </p>
+
+            <p>
+                <label for="{{ pickup_form.notes.id_for_label }}">
+                    Pickup Instructions:
+                </label>
+                {{ pickup_form.notes }}
+            </p>
+
+            <button type="submit">
+                Reserve Donation
+            </button>
+
+        </form>
+
+        <br>
+
+        <a href="{% url 'ngo_dashboard' %}">
+            Back to NGO Dashboard
+        </a>
+
+    </div>      
+
+</section>
+
+{% endblock %}

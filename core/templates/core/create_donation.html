@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Create Food Donation</h2>
+
+    <p>Share your surplus food with people who need it.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Submit Donation</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

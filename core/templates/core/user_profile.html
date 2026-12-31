@@ -1,0 +1,95 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+My Profile | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>My FoodLoop Profile</h2>
+
+        <hr>
+
+        <h3>Account Information</h3>
+
+        <p>
+            <strong>Username:</strong>
+            {{ user.username }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ user.email }}
+        </p>
+
+        <p>
+            <strong>Phone:</strong>
+            {{ user.profile.phone }}
+        </p>
+
+        <p>
+            <strong>Account Type:</strong>
+            {{ user.profile.get_role_display }}
+        </p>
+
+        {% if user.profile.role == 'DONOR' %}
+
+            <hr>
+
+            <h3>Donor Organization Details</h3>
+
+            <p>
+                <strong>Organization Name:</strong>
+                {{ user.profile.donor_details.organization_name }}
+            </p>
+
+            <p>
+                <strong>Address:</strong>
+                {{ user.profile.donor_details.address }}
+            </p>
+
+        {% elif user.profile.role == 'NGO' %}
+
+            <hr>
+
+            <h3>NGO Organization Details</h3>
+
+            <p>
+                <strong>Organization Name:</strong>
+                {{ user.profile.ngo_details.organization_name }}
+            </p>
+
+            <p>
+                <strong>Registration Number:</strong>
+                {{ user.profile.ngo_details.registration_number }}
+            </p>
+
+            <p>
+                <strong>Address:</strong>
+                {{ user.profile.ngo_details.address }}
+            </p>
+
+        {% endif %}
+
+        <hr>
+
+        <p>
+            <strong>Account Created:</strong>
+            {{ user.profile.created_at|date:"d M Y" }}
+        </p>
+
+    </div>
+    <hr>
+
+    <p>
+        <a href="{% url 'edit_profile' %}">
+            Edit My Profile
+        </a>
+    </p>
+</section>
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block page_title %}
+    FoodLoop - Nearby NGOs Map
+{% endblock %}
+
+{% block extra_head %}
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+{% endblock %}
+
+{% block content %}
+
+<div class="container" style="padding: 30px;">
+
+    <h2>FoodLoop - Nearby NGOs Map</h2>
+
+    <p>
+        Find nearby NGOs and food donation pickup locations.
+    </p>
+
+    <!-- Map container -->
+    <div
+        id="foodloop-map"
+        style="
+            height: 500px;
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 20px;
+        "
+    ></div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+    <!-- Leaflet JavaScript -->
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+
+    {{ ngo_locations|json_script:"ngo-locations-data" }}
+    {{ donation_locations|json_script:"donation-locations-data" }}
+
+    <!-- FoodLoop custom map JavaScript -->
+    <script src="{% static 'core/js/foodloop_map.js' %}"></script>
+
+{% endblock %}

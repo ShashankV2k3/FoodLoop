@@ -1,0 +1,88 @@
+
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+NGO Pickup History | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>My Pickup History</h2>
+
+        <p>View all your scheduled, completed and cancelled food pickups.</p>
+
+        <hr>
+
+        {% if pickups %}
+
+            {% for pickup in pickups %}
+
+                <div class="donation-card">
+
+                    <h4>{{ pickup.donation.food_name }}</h4>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ pickup.donation.get_category_display }}
+                    </p>
+
+                    <p>
+                        <strong>Quantity:</strong>
+                        {{ pickup.donation.quantity }} {{ pickup.donation.unit }}
+                    </p>
+
+                    <p>
+                        <strong>Donor:</strong>
+                        {{ pickup.donation.donor.user_profile.user.username }}
+                    </p>
+
+                    <p>
+                        <strong>Scheduled At:</strong>
+                        {{ pickup.scheduled_at }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Status:</strong>
+                        {{ pickup.get_status_display }}
+                    </p>
+
+                    <p>
+                        <strong>Completed At:</strong>
+                        {{ pickup.picked_up_at|default:"Not completed yet" }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Notes:</strong>
+                        {{ pickup.notes|default:"No instructions provided." }}
+                    </p>
+
+                    <p>
+                        <strong>Record Created:</strong>
+                        {{ pickup.created_at }}
+                    </p>
+
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You don't have any pickup records yet.</p>
+
+        {% endif %}
+
+        <a href="{% url 'ngo_dashboard' %}">
+            <button type="button">Back to NGO Dashboard</button>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

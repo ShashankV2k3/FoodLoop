@@ -1,0 +1,102 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block page_title %}
+            FoodLoop
+        {% endblock %}
+    </title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    {% block extra_head %}
+    {% endblock %}
+</head>
+
+<body>
+
+    <header>
+        <div class="navbar">
+
+            <div class="logo">
+                <h1>FoodLoop</h1>
+                <p>Rescue Food, Reduce Waste</p>
+            </div>
+
+            <nav>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'home' %}#about">Features</a></li>
+                    <li><a href="{% url 'how_it_works' %}">How It Works</a></li>
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    <li><a href="{% url 'home' %}#impact">Our Impact</a></li>
+                    <li><a href="{% url 'foodloop_map' %}">FoodLoop Map</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+
+                    {% if user.is_authenticated %}
+
+                        {% if user.profile.role == 'DONOR' %}
+                            <li>
+                                <a href="{% url 'donor_dashboard' %}">Donor Dashboard</a>
+                            </li>
+                        {% elif user.profile.role == 'NGO' %}
+                            <li>
+                                <a href="{% url 'ngo_dashboard' %}">NGO Dashboard</a>
+                            </li>
+                        {% endif %}
+
+                            <li>
+                                <a href="{% url 'user_profile' %}">My Profile</a>
+                            </li>
+
+                            <li>
+                                <form method="POST" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit">Logout</button>
+                                </form>
+                            </li>
+
+                        {% else %}
+
+                            <li>
+                                <a href="{% url 'login' %}">Login</a>
+                            </li>
+
+                        {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+   <main>
+
+        {% if messages %}
+            <div class="messages-container">
+
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 FoodLoop. All rights reserved.</p>
+    </footer>
+
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+</html>

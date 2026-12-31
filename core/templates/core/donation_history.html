@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+Donation History | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+    <div class="registration-container">
+
+        <h2>My Donation History</h2>
+
+        <p>View all your previous and current food donations.</p>
+
+        <hr>
+
+        {% if donations %}
+
+            {% for donation in donations %}
+
+                <div class="donation-card">
+
+                    <h4>{{ donation.food_name }}</h4>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ donation.get_category_display }}
+                    </p>
+
+                    <p>
+                        <strong>Quantity:</strong>
+                        {{ donation.quantity }} {{ donation.unit }}
+                    </p>
+
+                    <p>
+                        <strong>Prepared At:</strong>
+                        {{ donation.prepared_at }}
+                    </p>
+
+                    <p>
+                        <strong>Expires At:</strong>
+                        {{ donation.expiry_at }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ donation.get_status_display }}
+                    </p>
+
+                    <p>
+                        <strong>Created:</strong>
+                        {{ donation.created_at }}
+                    </p>
+
+                    <a href="{% url 'donor_donation_detail' donation.id %}">
+                        <button type="button">View Donation Details</button>
+                    </a>
+
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't created any food donations yet.</p>
+
+        {% endif %}
+
+        <a href="{% url 'donor_dashboard' %}">
+            <button type="button">Back to Dashboard</button>
+        </a>
+
+    </div>
+</section>
+
+{% endblock %}

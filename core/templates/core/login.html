@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+    Login | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>Login to FoodLoop</h2>
+
+        <p>Welcome back! Log in to continue.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <p>
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                >
+            </p>
+
+            <p>
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                >
+            </p>
+
+            <button type="submit">
+                Login
+            </button>
+
+        </form>
+
+        <p>
+            Don't have an account?
+        </p>
+
+        <p>
+            <a href="{% url 'donor_register' %}">
+                Register as Donor
+            </a>
+        </p>
+
+        <p>
+            <a href="{% url 'ngo_register' %}">
+                Register as NGO
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

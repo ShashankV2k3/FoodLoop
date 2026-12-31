@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+Edit Donation | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>Edit Food Donation</h2>
+
+        <p>Update the details of your food donation below.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Save Changes</button>
+
+            <a href="{% url 'donor_dashboard' %}">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

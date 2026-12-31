@@ -1,0 +1,183 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+Donor Dashboard | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+    <div class="registration-container">
+
+        <h2>Donor Dashboard</h2>
+
+        <p>Welcome to your FoodLoop donor dashboard!</p>
+
+        <p>Thank you for helping reduce food waste and feed people in need.</p>
+
+        <hr>
+
+        <h3>Your Activities</h3>
+
+       <div class="dashboard-stats">
+
+            <div class="dashboard-stat-card">
+                <h3>Total Donations</h3>
+                <h2>{{ total_donations }}</h2>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <h3>Available Donations</h3>
+                <h2>{{ available_donations }}</h2>
+            </div>
+
+    <div class="dashboard-stat-card">
+        <h3>Reserved Donations</h3>
+        <h2>{{ reserved_donations }}</h2>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <h3>Completed Donations</h3>
+        <h2>{{ completed_donations }}</h2>
+    </div>
+
+</div>
+
+        <p>Manage your food donations and track their progress here.</p>
+
+        <a href="{% url 'create_donation' %}">
+            <button type="button">+ Create New Donation</button>
+        </a>
+
+        <hr>
+
+        <h3>Notifications</h3>
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <div class="donation-card">
+
+                    <h4>{{ notification.title }}</h4>
+
+                    <p>{{ notification.message }}</p>
+
+                    <p>
+                        <strong>Type:</strong>
+                        {{ notification.get_notification_type_display }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {% if notification.is_read %}
+                            Read
+                        {% else %}
+                            Unread
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Received:</strong>
+                        {{ notification.created_at }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You don't have any notifications yet.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <h3>My Food Donations</h3>
+
+        {% if donations %}
+
+            {% for donation in donations %}
+
+                <div class="donation-card">
+
+                    <h4>{{ donation.food_name }}</h4>
+
+                    <a href="{% url 'donor_donation_detail' donation.id %}">
+                        <button type="button">View Details & Nearby NGOs</button>
+                    </a>
+
+                    <p><strong>Category:</strong> {{ donation.get_category_display }}</p>
+
+                    <p><strong>Quantity:</strong> {{ donation.quantity }} {{ donation.unit }}</p>
+
+                    <p><strong>Prepared At:</strong> {{ donation.prepared_at }}</p>
+
+                    <p><strong>Expires At:</strong> {{ donation.expiry_at }}</p>
+
+                    <p><strong>Status:</strong> {{ donation.get_status_display }}</p>
+
+                    {% if donation.status != 'COMPLETED' and donation.status != 'CANCELLED' %}
+
+                        <form method="POST"
+                            action="{% url 'update_donation_status' donation.id %}">
+
+                            {% csrf_token %}
+
+                            <label>Update Donation Status:</label>
+
+                            <select name="status" required>
+
+                                {% if donation.status == 'AVAILABLE' %}
+                                    <option value="RESERVED">Reserved</option>
+                                    <option value="CANCELLED">Cancelled</option>
+
+                                {% elif donation.status == 'RESERVED' %}
+                                    <option value="PICKED_UP">Picked Up</option>
+                                    <option value="CANCELLED">Cancelled</option>
+
+                                {% elif donation.status == 'PICKED_UP' %}
+                                    <option value="COMPLETED">Completed</option>
+
+                                {% endif %}
+
+                            </select>
+
+                            <button type="submit">Update Status</button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <p><strong>Created:</strong> {{ donation.created_at }}</p>
+
+                    {% if donation.status == 'AVAILABLE' or donation.status == 'RESERVED' %}
+
+                        <a href="{% url 'edit_donation' donation.id %}">
+                            <button type="button">Edit Donation</button>
+                        </a>
+
+                        <a href="{% url 'cancel_donation' donation.id %}">
+                            <button type="button">Cancel Donation</button>
+                        </a>
+
+                    {% endif %}
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't created any food donations yet.</p>
+
+        {% endif %}
+
+        <p><strong>Account Type:</strong> Donor</p>
+
+    </div>
+</section>
+
+{% endblock %}

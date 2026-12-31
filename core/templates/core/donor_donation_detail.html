@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Donation Details</h2>
+
+    <div class="card p-3 mb-4">
+
+        <h4>{{ donation.food_name }}</h4>
+
+        <a href="{% url 'donor_donation_detail' donation.id %}">
+            <button type="button">View Details & Nearby NGOs</button>
+        </a>
+
+        <p><strong>Category:</strong> {{ donation.get_category_display }}</p>
+
+        <p><strong>Quantity:</strong> {{ donation.quantity }} {{ donation.unit }}</p>
+
+        <p><strong>Description:</strong> {{ donation.description }}</p>
+
+        <p><strong>Pickup Address:</strong> {{ donation.pickup_address }}</p>
+
+        <p><strong>Expiry:</strong> {{ donation.expiry_at }}</p>
+
+        <p><strong>Status:</strong> {{ donation.get_status_display }}</p>
+
+    </div>
+
+    <h3>Nearby NGOs</h3>
+
+    <p>NGOs located within 50 km of your donation pickup location:</p>
+
+    {% for item in nearby_ngos %}
+
+        <div class="card p-3 mb-3">
+
+            <h5>{{ item.ngo.organization_name }}</h5>
+
+            <p>
+                <strong>Address:</strong>
+                {{ item.ngo.address }}
+            </p>
+
+            <p>
+                <strong>Distance:</strong>
+                {{ item.distance }} km
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <p>No nearby NGOs found within 50 km.</p>
+
+    {% endfor %}
+
+    <a href="{% url 'donor_dashboard' %}" class="btn btn-primary">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+Edit Profile | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>Edit My Profile</h2>
+
+        <p>Update your FoodLoop account information.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h3>Account Information</h3>
+
+            {{ user_form.as_p }}
+
+            <hr>
+
+            <h3>Organization Information</h3>
+
+            {{ organization_form.as_p }}
+
+            <button type="submit">
+                Save Changes
+            </button>
+
+        </form>
+
+        <p>
+            <a href="{% url 'user_profile' %}">
+                Cancel and return to Profile
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+

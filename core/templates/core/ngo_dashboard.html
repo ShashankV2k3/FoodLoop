@@ -1,0 +1,344 @@
+{% extends 'core/base.html' %}
+
+{% block page_title %}
+NGO Dashboard | FoodLoop
+{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h2>NGO Dashboard</h2>
+
+        <p>Welcome to your FoodLoop NGO dashboard!</p>
+
+        <p>Thank you for helping distribute surplus food to people in need.</p>
+
+        <hr>
+
+        <h3>Your Activities</h3>
+
+        <p>Discover available food donations and manage your pickups here.</p>
+
+        <p>
+            <a href="{% url 'ngo_pickup_history' %}">
+                <button type="button">View My Pickup History</button>
+            </a>
+        </p>
+
+        <hr>
+
+        <h3>Notifications</h3>
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+                    <p>{{ notification.message }}</p>
+
+                    <p>
+                        <strong>Type:</strong>
+                        {{ notification.get_notification_type_display }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {% if notification.is_read %}
+                            Read
+                        {% else %}
+                            Unread
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Received:</strong>
+                        {{ notification.created_at }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You don't have any notifications yet.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <div class="donation-card">
+            <h3>Total Available Donations</h3>
+            <h2>{{ total_available_donations }}</h2>
+        </div>
+
+        <div class="donation-card">
+            <h3>Total Reserved Donations</h3>
+            <h2>{{ total_reserved_donations }}</h2>
+        </div>
+
+        <div class="donation-card">
+            <h3>Total Completed Pickups</h3>
+            <h2>{{ total_completed_pickups }}</h2>
+        </div>
+
+        <div class="donation-card">
+            <h3>Total Cancelled Pickups</h3>
+            <h2>{{ total_cancelled_pickups }}</h2>
+        </div>
+
+        <h3>Available Food Donations</h3>
+
+        <form method="GET" action="{% url 'ngo_dashboard' %}" class="dashboard-search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search food name or description..."
+                value="{{ search_query }}"
+            >
+
+        <select name="category">
+
+            <option value="">All Categories</option>
+
+            {% for value, label in food_categories %}
+
+                <option
+                    value="{{ value }}"
+                    {% if category_filter == value %}selected{% endif %}
+                >
+                    {{ label }}
+                </option>
+
+        {% endfor %}
+
+    </select>
+
+    <input
+        type="text"
+        name="location"
+        placeholder="Search city, locality or PIN code..."
+        value="{{ location_filter }}"
+    >
+
+    <input
+        type="date"
+        name="expiry"
+        value="{{ expiry_filter }}"
+    >
+
+    <button type="submit">Search</button>
+
+    <a href="{% url 'ngo_dashboard' %}">
+        Clear Search
+    </a>
+
+</form>
+
+        {% if donations %}
+
+            {% for donation in donations %}
+
+                <div class="donation-card">
+
+                    <h4>{{ donation.food_name }}</h4>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ donation.get_category_display }}
+                    </p>
+
+                    <p>
+                        <strong>Quantity:</strong>
+                        {{ donation.quantity }} {{ donation.unit }}
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ donation.description }}
+                    </p>
+
+                    <p>
+                        <strong>Expires At:</strong>
+                        {{ donation.expiry_at }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Address:</strong>
+                        {{ donation.pickup_address }}
+                    </p>
+
+                    <p>
+                        <strong>Donor:</strong>
+                        {{ donation.donor.user_profile.user.username }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ donation.get_status_display }}
+
+                        <p>
+                            <a href="{% url 'ngo_donation_detail' donation.id %}">
+                                View Donation Details
+                            </a>
+                        </p>
+                    </p>
+
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+    <p>No available food donations at the moment.</p>
+
+{% endif %}
+<hr>
+
+<h3>My Reserved Donations</h3>
+
+{% if reserved_donations %}
+
+    {% for donation in reserved_donations %}
+
+        <div class="donation-card">
+
+            <h4>{{ donation.food_name }}</h4>
+
+            <p>
+                <strong>Category:</strong>
+                {{ donation.get_category_display }}
+            </p>
+
+            <p>
+                <strong>Quantity:</strong>
+                {{ donation.quantity }} {{ donation.unit }}
+            </p>
+
+            <p>
+                <strong>Expires At:</strong>
+                {{ donation.expiry_at }}
+            </p>
+
+            <p>
+                <strong>Donor:</strong>
+                {{ donation.donor.user_profile.user.username }}
+            </p>
+
+            <p>
+                <strong>Donation Status:</strong>
+                {{ donation.get_status_display }}
+            </p>
+
+            {% if donation.pickup %}
+
+                <hr>
+
+                <h4>Pickup Information</h4>
+
+                <p>
+                    <strong>Scheduled At:</strong>
+                    {{ donation.pickup.scheduled_at }}
+                </p>
+
+                <p>
+                    <strong>Pickup Status:</strong>
+                    {{ donation.pickup.get_status_display }}
+                </p>
+
+                <p>
+                    <strong>Pickup Notes:</strong>
+                    {{ donation.pickup.notes|default:"No instructions provided." }}
+                </p>
+
+                {% if donation.pickup.status == 'SCHEDULED' %}
+
+                    <form method="POST"
+                          action="{% url 'update_pickup_status' donation.pickup.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="status" value="CONFIRMED">
+
+                        <button type="submit">
+                            Confirm Pickup
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{% url 'update_pickup_status' donation.pickup.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="status" value="CANCELLED">
+
+                        <button type="submit">
+                            Cancel Pickup
+                        </button>
+
+                    </form>
+
+                {% elif donation.pickup.status == 'CONFIRMED' %}
+
+                    <form method="POST"
+                          action="{% url 'update_pickup_status' donation.pickup.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="status" value="COMPLETED">
+
+                        <button type="submit">
+                            Mark Pickup Completed
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{% url 'update_pickup_status' donation.pickup.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="status" value="CANCELLED">
+
+                        <button type="submit">
+                            Cancel Pickup
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            {% else %}
+
+                <p>Pickup scheduling information is unavailable.</p>
+
+            {% endif %}
+
+        </div>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>You have not reserved any donations yet.</p>
+
+{% endif %}
+        <p>
+            <strong>Account Type:</strong> NGO
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
